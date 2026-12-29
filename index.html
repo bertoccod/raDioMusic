@@ -57,6 +57,16 @@ h2 { font-size:clamp(1.9rem,4.5vw,3.4rem); text-wrap:balance; overflow-wrap:anyw
 .numero { font-size:2.5rem; min-width:2ch; }
 .avviso { max-width:36rem; }
 
+/* Finestra con le regole */
+#apriRegole { position:absolute; top:.75rem; right:1.25rem; }
+#regole { margin:auto; width:min(44rem,92vw); max-height:92dvh; overflow:auto; border:0; border-radius:1.75rem; padding:clamp(1.25rem,4vmin,2.25rem); background:var(--bianco); color:var(--blu); }
+#regole::backdrop { background:rgb(7 24 43 / .75); }
+#regole h2 { font-size:2.2rem; color:var(--rosa); }
+#regole ol { margin:.8rem 0 1rem; padding-left:1.4em; display:grid; gap:.45rem; }
+#regole li::marker { font-weight:700; color:var(--rosa); }
+.punti { background:var(--giallo); border-radius:1rem; padding:.8rem 1.1rem; }
+#chiudiRegole { display:block; margin:1.1rem auto 0; background:var(--blu); color:var(--bianco); font-size:1.25rem; padding:.6em 1.8em; }
+
 #qr { background:#fff; padding:0; width:min(58vh,80vw,30rem); }
 #qr svg { display:block; width:100%; height:auto; }
 .tempo { display:flex; align-items:center; justify-content:center; gap:clamp(1.5rem,7vw,5rem); }
@@ -71,6 +81,7 @@ dd { margin:0; }
 
 <!-- 1. INIZIO -->
 <main class="schermo" id="inizio">
+  <button class="secondario" id="apriRegole">Regole</button>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="vinile" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#07182b"/><g fill="none" stroke="#3d587a" stroke-width=".7"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="26"/></g><path d="M50 50L22 12A47 47 0 0 1 37 5ZM50 50L78 88A47 47 0 0 1 63 95Z" fill="#fff" opacity=".13"/></symbol>
   </svg>
@@ -103,6 +114,20 @@ dd { margin:0; }
   <p class="avviso" id="avviso" role="status"></p>
   <button class="secondario" id="azzera" hidden>Rimetti in gioco le canzoni già uscite</button>
 </main>
+
+<!-- REGOLE DEL GIOCO: per cambiarle modifica solo i testi qui sotto -->
+<dialog id="regole" aria-labelledby="titoloRegole">
+  <h2 id="titoloRegole">Regole</h2>
+  <ol>
+    <li>Prendete carta e penna e scegliete chi fa il DJ per primo. Il DJ non gioca in quel turno.</li>
+    <li>Il DJ inquadra il codice con il telefono e fa partire la canzone, tenendo nascosto lo schermo.</li>
+    <li>Quando la musica si sente, toccate "Avvia tempo": avete <span id="regoleSecondi"></span> secondi.</li>
+    <li>Gli altri scrivono titolo, artista e anno. A tempo scaduto, giù le penne.</li>
+    <li>Toccate "Mostra soluzione" e segnate i punti. Poi il DJ diventa il giocatore successivo.</li>
+  </ol>
+  <p class="punti"><strong>1 punto</strong> per il titolo, <strong>1</strong> per l'artista e <strong>1</strong> per l'anno esatto. Nello speciale Sanremo l'anno è quello del Festival. Alla fine vince chi ha più punti.</p>
+  <button class="principale" id="chiudiRegole">Ho capito</button>
+</dialog>
 
 <div class="barra" id="barra" hidden>
   <span id="contatore"></span>
@@ -364,6 +389,11 @@ $("salta").onclick = () => {
 $("mostra").onclick = mostraSoluzione;
 $("prossima").onclick = nuovoRound;
 $("nuova").onclick = () => { vai("inizio"); aggiornaInizio(); };
+
+$("regoleSecondi").textContent = SECONDI;
+$("apriRegole").onclick = () => $("regole").showModal();
+$("chiudiRegole").onclick = () => $("regole").close();
+$("regole").onclick = e => { if (e.target === $("regole")) $("regole").close(); };  // tocco fuori dalla finestra
 
 // "Esci" chiede un secondo tocco, per non perdere la partita per sbaglio.
 let conferma = null;
