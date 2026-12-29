@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Indovina la canzone</title>
+<title>raDioMusic</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23c9265a'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%2307182b'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23f6b32e'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%2307182b'/%3E%3C/svg%3E">
 <style>
 :root { --blu:#12355b; --rosa:#c9265a; --giallo:#f6b32e; --bianco:#fff; --sfondo:var(--blu); --testo:var(--bianco); }
 * { box-sizing:border-box; margin:0; }
@@ -24,14 +25,33 @@ h2 { font-size:clamp(1.9rem,4.5vw,3.4rem); text-wrap:balance; overflow-wrap:anyw
 .secondario { min-height:48px; padding:.5em 1em; text-decoration:underline; text-underline-offset:.25em; }
 .barra { position:fixed; inset:0 0 auto; display:flex; justify-content:space-between; align-items:center; padding:.75rem 1.25rem; }
 
-/* Copertine dei dischi nella schermata iniziale */
-.copertine { display:flex; gap:clamp(1rem,4vw,2.5rem); }
-.copertina { width:min(38vw,42vh,19rem); aspect-ratio:1; padding:1rem; display:flex; flex-direction:column; justify-content:space-between; text-align:left; border:6px solid transparent; opacity:.6; }
-.copertina strong { font:400 clamp(1.4rem,3.7vw,2.4rem)/1.1 Shrikhand,serif; }
-.copertina[data-m="normale"] { background:var(--giallo); color:var(--blu); }
-.copertina[data-m="sanremo"] { background:var(--rosa); color:var(--bianco); }
-.copertina[aria-pressed="true"] { opacity:1; border-color:var(--bianco); }
-.copertina span { font-size:1.05rem; }
+/* Logo: la "o" di raDio è un disco */
+.logo { font-size:clamp(3.2rem,min(10vw,13vh),7rem); white-space:nowrap; }
+.logo svg { width:.66em; height:.66em; margin:0 .03em; vertical-align:-.06em; }
+.motto { font-size:1.35rem; margin-top:.2em; }
+
+/* Copertine dei dischi: quando ne scegli una, il vinile esce dalla busta */
+.copertine { display:flex; gap:clamp(1rem,4vw,2.5rem); padding-top:clamp(2.5rem,9vmin,5rem); }
+.copertina { position:relative; width:min(40vw,36vh,18rem); aspect-ratio:1; padding:0; border-radius:1.75rem; transform:scale(.93); transition:transform .3s; }
+.copertina[aria-pressed="true"] { transform:none; }
+.disco { position:absolute; inset:4%; width:92%; height:92%; transform:translateY(-7%); transition:transform .5s cubic-bezier(.3,1.4,.5,1); }
+.copertina[aria-pressed="true"] .disco { transform:translateY(-30%) rotate(50deg); }
+.busta { position:absolute; inset:0; overflow:hidden; border-radius:inherit; padding:clamp(.8rem,2vw,1.3rem); display:flex; flex-direction:column; justify-content:space-between; text-align:left; background:var(--c); color:var(--t); }
+.copertina[aria-pressed="true"] .busta { box-shadow:0 0 0 5px var(--bianco); }
+.busta strong { position:relative; font:400 clamp(1.35rem,3.6vw,2.3rem)/1.1 Shrikhand,serif; }
+.disegno { position:absolute; right:0; bottom:0; width:72%; height:72%; }
+.pronte { position:relative; font-size:1.05rem; line-height:1.2; max-width:5.5em; }
+.copertina[data-m="normale"] { --c:var(--giallo); --t:var(--blu); }
+.copertina[data-m="sanremo"] { --c:var(--rosa); --t:var(--bianco); }
+@media (orientation:landscape) and (max-height:860px) {
+  #inizio { gap:min(1.5rem,1.8vh); padding-block:1rem; }
+  .motto { margin:0; }
+  .copertine { padding-top:7.5vh; }
+  .copertina { width:min(40vw,32vh,18rem); }
+  .copertina strong { font-size:min(3.4vw,4.6vh,2.3rem); }
+  #inizio .principale { padding:.5em 1.8em; }
+}
+@media (prefers-reduced-motion:reduce) { .copertina, .disco { transition:none; } }
 .quante { display:flex; align-items:center; gap:1rem; }
 .quante button { width:56px; height:56px; border:3px solid; border-radius:50%; font-size:1.75rem; line-height:1; }
 .numero { font-size:2.5rem; min-width:2ch; }
@@ -51,10 +71,28 @@ dd { margin:0; }
 
 <!-- 1. INIZIO -->
 <main class="schermo" id="inizio">
-  <h1>Indovina la canzone</h1>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="vinile" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#07182b"/><g fill="none" stroke="#3d587a" stroke-width=".7"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="26"/></g><path d="M50 50L22 12A47 47 0 0 1 37 5ZM50 50L78 88A47 47 0 0 1 63 95Z" fill="#fff" opacity=".13"/></symbol>
+  </svg>
+  <div>
+    <h1 class="logo" aria-label="raDioMusic"><span aria-hidden="true">raDi<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="var(--giallo)"/><circle cx="50" cy="50" r="33" fill="none" stroke="var(--blu)" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="var(--rosa)"/><circle cx="50" cy="50" r="5" fill="#fff"/></svg>Music</span></h1>
+    <p class="motto">Indovina la canzone</p>
+  </div>
   <div class="copertine">
-    <button class="copertina" data-m="normale" aria-pressed="false"><strong>Partita normale</strong><span></span></button>
-    <button class="copertina" data-m="sanremo" aria-pressed="false"><strong>Speciale Sanremo</strong><span></span></button>
+    <button class="copertina" data-m="normale" aria-pressed="false">
+      <svg class="disco" viewBox="0 0 100 100" aria-hidden="true"><use href="#vinile"/><circle cx="50" cy="50" r="17" fill="var(--c)"/><path d="M39 45H61" stroke="var(--t)" stroke-width="2.5"/><circle cx="50" cy="50" r="2.5" fill="#07182b"/></svg>
+      <span class="busta">
+        <svg class="disegno" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#e58a1f" stroke-width="9"><circle cx="88" cy="88" r="28"/><circle cx="88" cy="88" r="46"/><circle cx="88" cy="88" r="64"/></g><circle cx="88" cy="88" r="12" fill="#c9265a"/></svg>
+        <strong>Partita normale</strong><span class="pronte"></span>
+      </span>
+    </button>
+    <button class="copertina" data-m="sanremo" aria-pressed="false">
+      <svg class="disco" viewBox="0 0 100 100" aria-hidden="true"><use href="#vinile"/><circle cx="50" cy="50" r="17" fill="var(--c)"/><path d="M39 45H61" stroke="var(--t)" stroke-width="2.5"/><circle cx="50" cy="50" r="2.5" fill="#07182b"/></svg>
+      <span class="busta">
+        <svg class="disegno" viewBox="0 0 140 140" aria-hidden="true"><g transform="translate(5 5)"><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(0.0 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(32.72727272727273 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(65.45454545454545 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(98.18181818181819 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(130.9090909090909 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(163.63636363636363 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(196.36363636363637 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(229.0909090909091 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(261.8181818181818 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(294.54545454545456 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(327.27272727272725 100 100)" fill="#e0487a"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(20.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(60.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(100.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(140.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(180.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(220.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(260.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(300.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(340.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(0.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(60.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(120.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(180.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(240.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(300.0 100 100)" fill="#f9b3c8"/><circle cx="100" cy="100" r="8" fill="#f6b32e"/></g></svg>
+        <strong>Speciale Sanremo</strong><span class="pronte"></span>
+      </span>
+    </button>
   </div>
   <div class="quante">
     <button id="meno" aria-label="Una canzone in meno">−</button>
@@ -209,7 +247,7 @@ function aggiornaInizio() {
   for (const b of document.querySelectorAll(".copertina")) {
     const n = canzoni[b.dataset.m].length;
     b.setAttribute("aria-pressed", b.dataset.m === modo);
-    b.querySelector("span").textContent = n === 1 ? "1 canzone pronta" : `${n} canzoni pronte`;
+    b.querySelector(".pronte").textContent = n === 1 ? "1 canzone pronta" : `${n} canzoni pronte`;
   }
   const max = modo ? canzoni[modo].length : 0;
   if (max) quante = Math.min(quante, max);
