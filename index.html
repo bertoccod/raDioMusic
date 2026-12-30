@@ -7,11 +7,12 @@
 <title>raDioMusic</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23c9265a'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%2307182b'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%23f6b32e'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%2307182b'/%3E%3C/svg%3E">
 <style>
-:root { --blu:#12355b; --rosa:#c9265a; --giallo:#f6b32e; --bianco:#fff; --sfondo:var(--blu); --testo:var(--bianco); }
+:root { --blu:#12355b; --rosa:#c9265a; --giallo:#f6b32e; --acqua:#4fcbbd; --bianco:#fff; --sfondo:var(--blu); --testo:var(--bianco); }
 * { box-sizing:border-box; margin:0; }
 [hidden] { display:none !important; }
 body { min-height:100dvh; background:var(--sfondo); color:var(--testo); font:500 1.25rem/1.4 "Familjen Grotesk Variable",sans-serif; }
 body[data-modo="sanremo"] { --sfondo:var(--rosa); }
+body[data-modo="recenti"] { --sfondo:var(--acqua); --testo:var(--blu); }
 body[data-modo="normale"] { --sfondo:var(--giallo); --testo:var(--blu); }
 button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; touch-action:manipulation; }
 button:focus-visible { outline:4px solid currentColor; outline-offset:4px; }
@@ -31,26 +32,29 @@ h2 { font-size:clamp(1.9rem,4.5vw,3.4rem); text-wrap:balance; overflow-wrap:anyw
 .motto { font-size:1.35rem; margin-top:.2em; }
 
 /* Copertine dei dischi: quando ne scegli una, il vinile esce dalla busta */
-.copertine { display:flex; gap:clamp(1rem,4vw,2.5rem); padding-top:clamp(2.5rem,9vmin,5rem); }
-.copertina { position:relative; width:min(40vw,36vh,18rem); aspect-ratio:1; padding:0; border-radius:1.75rem; transform:scale(.93); transition:transform .3s; }
+.copertine { display:flex; gap:clamp(.6rem,2.5vw,2rem); padding-top:clamp(2.5rem,9vmin,5rem); }
+.copertina { position:relative; width:min(28vw,36vh,18rem); aspect-ratio:1; padding:0; border-radius:1.75rem; transform:scale(.93); transition:transform .3s; }
 .copertina[aria-pressed="true"] { transform:none; }
 .disco { position:absolute; inset:4%; width:92%; height:92%; transform:translateY(-7%); transition:transform .5s cubic-bezier(.3,1.4,.5,1); }
 .copertina[aria-pressed="true"] .disco { transform:translateY(-30%) rotate(50deg); }
 .busta { position:absolute; inset:0; overflow:hidden; border-radius:inherit; padding:clamp(.8rem,2vw,1.3rem); display:flex; flex-direction:column; justify-content:space-between; text-align:left; background:var(--c); color:var(--t); }
 .copertina[aria-pressed="true"] .busta { box-shadow:0 0 0 5px var(--bianco); }
-.busta strong { position:relative; font:400 clamp(1.35rem,3.6vw,2.3rem)/1.1 Shrikhand,serif; }
+.busta strong { position:relative; font:400 clamp(1rem,3vw,2.1rem)/1.1 Shrikhand,serif; }
+#anniRecenti { display:block; font-size:.88em; white-space:nowrap; }
 .disegno { position:absolute; right:0; bottom:0; width:72%; height:72%; }
 .pronte { position:relative; font-size:1.05rem; line-height:1.2; max-width:5.5em; }
 .copertina[data-m="normale"] { --c:var(--giallo); --t:var(--blu); }
+.copertina[data-m="recenti"] { --c:var(--acqua); --t:var(--blu); }
 .copertina[data-m="sanremo"] { --c:var(--rosa); --t:var(--bianco); }
 @media (orientation:landscape) and (max-height:860px) {
   #inizio { gap:min(1.5rem,1.8vh); padding-block:1rem; }
   .motto { margin:0; }
   .copertine { padding-top:7.5vh; }
-  .copertina { width:min(40vw,32vh,18rem); }
-  .copertina strong { font-size:min(3.4vw,4.6vh,2.3rem); }
+  .copertina { width:min(28vw,32vh,18rem); }
+  .copertina strong { font-size:min(3vw,4.6vh,2.1rem); }
   #inizio .principale { padding:.5em 1.8em; }
 }
+@media (max-width:600px) { .copertina { width:27vw; border-radius:1.1rem; } .busta { padding:.6rem; } .pronte { font-size:.9rem; } }
 @media (prefers-reduced-motion:reduce) { .copertina, .disco { transition:none; } }
 .quante { display:flex; align-items:center; gap:1rem; }
 .quante button { width:56px; height:56px; border:3px solid; border-radius:50%; font-size:1.75rem; line-height:1; }
@@ -102,6 +106,13 @@ dd { margin:0; }
       <span class="busta">
         <svg class="disegno" viewBox="0 0 140 140" aria-hidden="true"><g transform="translate(5 5)"><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(0.0 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(32.72727272727273 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(65.45454545454545 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(98.18181818181819 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(130.9090909090909 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(163.63636363636363 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(196.36363636363637 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(229.0909090909091 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(261.8181818181818 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(294.54545454545456 100 100)" fill="#e0487a"/><ellipse cx="100" cy="42" rx="20" ry="26" transform="rotate(327.27272727272725 100 100)" fill="#e0487a"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(20.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(60.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(100.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(140.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(180.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(220.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(260.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(300.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="62" rx="17" ry="22" transform="rotate(340.0 100 100)" fill="#ee7ba0"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(0.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(60.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(120.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(180.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(240.0 100 100)" fill="#f9b3c8"/><ellipse cx="100" cy="82" rx="13" ry="17" transform="rotate(300.0 100 100)" fill="#f9b3c8"/><circle cx="100" cy="100" r="8" fill="#f6b32e"/></g></svg>
         <strong>Speciale Sanremo</strong><span class="pronte"></span>
+      </span>
+    </button>
+    <button class="copertina" data-m="recenti" aria-pressed="false">
+      <svg class="disco" viewBox="0 0 100 100" aria-hidden="true"><use href="#vinile"/><circle cx="50" cy="50" r="17" fill="var(--c)"/><path d="M39 45H61" stroke="var(--t)" stroke-width="2.5"/><circle cx="50" cy="50" r="2.5" fill="#07182b"/></svg>
+      <span class="busta">
+        <svg class="disegno" viewBox="0 0 100 100" aria-hidden="true"><g fill="#2fa99b"><rect x="46" y="58" width="13" height="50" rx="4"/><rect x="63" y="38" width="13" height="70" rx="4"/></g><rect x="80" y="18" width="13" height="90" rx="4" fill="#c9265a"/></svg>
+        <strong>Recenti <span id="anniRecenti"></span></strong><span class="pronte"></span>
       </span>
     </button>
   </div>
@@ -186,10 +197,11 @@ const ELENCHI = {                         // un file CSV per ogni modalità
   normale: "normale.csv",
   sanremo: "sanremo.csv"
 };
+const RECENTI = { dal: 2021, al: 2026 };  // "Recenti" prende da entrambi gli elenchi le canzoni di questi anni
 
 /* ---------- STATO DEL GIOCO ---------- */
 const $ = id => document.getElementById(id);
-const canzoni = { normale: [], sanremo: [] };  // solo quelle con un link valido
+const canzoni = { normale: [], sanremo: [], recenti: [] };  // solo quelle con un link valido
 let modo = null, quante = 10;
 let round = 0, canzone = null, usciteOra = new Set();
 let timer = null, audio = null, bloccoSchermo = null;
@@ -220,7 +232,7 @@ function codiceSpotify(link) {
   return m ? m[1] : null;
 }
 
-const errori = { normale: "", sanremo: "" };
+const errori = { normale: "", sanremo: "", recenti: "" };
 async function carica(m) {
   const nome = ELENCHI[m];
   try {
@@ -248,6 +260,19 @@ async function carica(m) {
   } catch {
     errori[m] = `Non riesco a leggere ${nome}. Controlla la connessione e ricarica la pagina.`;
   }
+}
+
+// "Recenti" non ha un suo file: si crea da sola dagli altri due elenchi, senza doppioni.
+function creaRecenti() {
+  const viste = new Set();
+  for (const c of [...canzoni.normale, ...canzoni.sanremo]) {
+    const nome = (c.titolo + "|" + c.artista).toLowerCase();
+    if (!(c.anno >= RECENTI.dal && c.anno <= RECENTI.al) || viste.has(c.id) || viste.has(nome)) continue;
+    viste.add(c.id).add(nome);
+    canzoni.recenti.push(c);
+  }
+  errori.recenti = [errori.normale, errori.sanremo].filter(Boolean).join(" ")
+    || (canzoni.recenti.length ? "" : `Non ci sono canzoni dal ${RECENTI.dal} al ${RECENTI.al}.`);
 }
 
 /* ---------- CANZONI GIÀ USCITE (ricordate dal tablet) ---------- */
@@ -407,7 +432,8 @@ $("esci").onclick = () => {
   clearInterval(timer); liberaSchermo(); vai("inizio"); aggiornaInizio();
 };
 
-Promise.all([carica("normale"), carica("sanremo")]).then(aggiornaInizio);
+$("anniRecenti").textContent = `${RECENTI.dal}-${RECENTI.al}`;
+Promise.all([carica("normale"), carica("sanremo")]).then(() => { creaRecenti(); aggiornaInizio(); });
 </script>
 
 <!-- Da qui in giù non serve modificare nulla: libreria per i QR (qrcode-generator, licenza MIT) e caratteri. -->
