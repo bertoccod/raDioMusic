@@ -76,6 +76,12 @@ h2 { font-size:clamp(1.9rem,4.5vw,3.4rem); text-wrap:balance; overflow-wrap:anyw
 .tempo { display:flex; align-items:center; justify-content:center; gap:clamp(1.5rem,7vw,5rem); }
 .tempo svg { height:min(56vh,26rem); width:auto; }
 .tempo .numero { font-size:clamp(5rem,20vmin,11rem); min-width:2.2ch; }
+@media (orientation:portrait) and (max-width:600px) {   /* telefono in verticale: numero sotto la clessidra */
+  .tempo { flex-direction:column; gap:.5rem; }
+  .tempo svg { height:min(38vh,20rem); }
+  .tempo .numero { font-size:min(16vh,7rem); }
+}
+@media (orientation:landscape) and (max-height:430px) { .tempo svg { height:42vh; } }
 dl { display:grid; gap:clamp(1rem,3.5vmin,2rem); }
 dd { margin:0; }
 #sAnno { font-size:clamp(3rem,10vw,6.5rem); }
