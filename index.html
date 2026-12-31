@@ -195,9 +195,9 @@ dd { margin:0; }
 const SECONDI = 45;                       // durata della clessidra
 const ELENCHI = {                         // un file CSV per ogni modalità
   normale: "normale.csv",
-  sanremo: "sanremo.csv"
+  sanremo: "sanremo.csv",
+  recenti: "recenti.csv"                  // le canzoni con "sì" in "Anche in normale" escono anche nella partita normale
 };
-const RECENTI = { dal: 2021, al: 2026 };  // "Recenti" prende da entrambi gli elenchi le canzoni di questi anni
 
 /* ---------- STATO DEL GIOCO ---------- */
 const $ = id => document.getElementById(id);
@@ -247,13 +247,15 @@ async function carica(m) {
       errori[m] = `In ${nome} la prima riga deve contenere: Titolo, Artista, Anno, Link Spotify.`;
       return;
     }
+    const prestito = col("anche in normale");     // c'è solo in recenti.csv
     const sbagliate = [];
     righe.slice(1).forEach((r, i) => {
       const link = (r[l] || "").trim();
       if (!link) return;                          // link non ancora inserito: la salto
       const id = codiceSpotify(link);
       if (!id) { sbagliate.push(i + 2); return; }
-      canzoni[m].push({ id, titolo: r[t].trim(), artista: r[a].trim(), anno: r[n].trim() });
+      canzoni[m].push({ id, titolo: r[t].trim(), artista: r[a].trim(), anno: r[n].trim(),
+        presta: prestito >= 0 && /^(s|si|sì|sí|x)$/i.test((r[prestito] || "").trim().normalize("NFC")) });
     });
     if (sbagliate.length) errori[m] = `In ${nome} il link non è valido alla riga ${sbagliate.join(", ")}.`;
     else if (!canzoni[m].length) errori[m] = `In ${nome} non c'è ancora nessun link Spotify.`;
@@ -262,17 +264,13 @@ async function carica(m) {
   }
 }
 
-// "Recenti" non ha un suo file: si crea da sola dagli altri due elenchi, senza doppioni.
-function creaRecenti() {
-  const viste = new Set();
-  for (const c of [...canzoni.normale, ...canzoni.sanremo]) {
-    const nome = (c.titolo + "|" + c.artista).toLowerCase();
-    if (!(c.anno >= RECENTI.dal && c.anno <= RECENTI.al) || viste.has(c.id) || viste.has(nome)) continue;
-    viste.add(c.id).add(nome);
-    canzoni.recenti.push(c);
-  }
-  errori.recenti = [errori.normale, errori.sanremo].filter(Boolean).join(" ")
-    || (canzoni.recenti.length ? "" : `Non ci sono canzoni dal ${RECENTI.dal} al ${RECENTI.al}.`);
+// "Recenti" presta alla partita normale le canzoni segnate con "sì".
+function prestaRecenti() {
+  const presenti = new Set(canzoni.normale.map(c => c.id));
+  canzoni.normale.push(...canzoni.recenti.filter(c => c.presta && !presenti.has(c.id)));
+  if (errori.recenti) errori.normale = [errori.normale, errori.recenti].filter(Boolean).join(" ");
+  const anni = canzoni.recenti.map(c => Number(c.anno)).filter(Boolean);
+  if (anni.length) $("anniRecenti").textContent = `${Math.min(...anni)}-${Math.max(...anni)}`;
 }
 
 /* ---------- CANZONI GIÀ USCITE (ricordate dal tablet) ---------- */
@@ -432,8 +430,7 @@ $("esci").onclick = () => {
   clearInterval(timer); liberaSchermo(); vai("inizio"); aggiornaInizio();
 };
 
-$("anniRecenti").textContent = `${RECENTI.dal}-${RECENTI.al}`;
-Promise.all([carica("normale"), carica("sanremo")]).then(() => { creaRecenti(); aggiornaInizio(); });
+Promise.all(Object.keys(ELENCHI).map(carica)).then(() => { prestaRecenti(); aggiornaInizio(); });
 </script>
 
 <!-- Da qui in giù non serve modificare nulla: libreria per i QR (qrcode-generator, licenza MIT) e caratteri. -->
